@@ -1,0 +1,300 @@
+{
+  "schema": 2,
+  "utc_start": "2026-12-17T18:37:48.642416+00:00",
+  "comparison_key": "171b480dd255fcdab59d81b481aa0e74d97dd1a3835126271fbe7e387d9a0b2a",
+  "transfer_key": "18358e2261e902084655f12f16d5f9edc73cff090fe8ba5fff6dff80f9162705",
+  "system": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logical_cpus": 9,
+    "python": "3.12.16",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "workers": {
+    "r0/cpu:0": {
+      "description": "CPU, hardware threads=9",
+      "sha256": "7226dc424105b567fed85952d684f0f2806f9a26ff5e669750266cbc2239e699",
+      "build": {
+        "command": [
+          "cmake",
+          "--build",
+          "build",
+          "--config",
+          "Release",
+          "--parallel"
+        ],
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "target": "cpu",
+        "arch": null,
+        "compiler": "GNU 14.2.0 / Unix Makefiles",
+        "cmake": [
+          "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++",
+          "CMAKE_CXX_FLAGS:STRING=",
+          "CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG"
+        ]
+      }
+    },
+    "r1/cpu:0": {
+      "description": "CPU, hardware threads=9",
+      "sha256": "7226dc424105b567fed85952d684f0f2806f9a26ff5e669750266cbc2239e699",
+      "build": {
+        "command": [
+          "cmake",
+          "--build",
+          "build",
+          "--config",
+          "Release",
+          "--parallel"
+        ],
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "target": "cpu",
+        "arch": null,
+        "compiler": "GNU 14.2.0 / Unix Makefiles",
+        "cmake": [
+          "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++",
+          "CMAKE_CXX_FLAGS:STRING=",
+          "CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG"
+        ]
+      }
+    }
+  },
+  "cluster": {
+    "size": 2,
+    "hosts": 1,
+    "nodes": [
+      {
+        "rank": 0,
+        "host": "7b957edd73c3",
+        "devices": [
+          "r0/cpu:0"
+        ],
+        "system": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "machine": "x86_64",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 9,
+          "python": "3.12.16",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "source_hash": "5723f54d79912d5951e4217a920514fa6ca183543649b73c6af07c51725cf8e2"
+      },
+      {
+        "rank": 1,
+        "host": "7b957edd73c3",
+        "devices": [
+          "r1/cpu:0"
+        ],
+        "system": {
+          "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "machine": "x86_64",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logical_cpus": 9,
+          "python": "3.12.16",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "source_hash": "5723f54d79912d5951e4217a920514fa6ca183543649b73c6af07c51725cf8e2"
+      }
+    ],
+    "mpi": "Open MPI v5.0.7, package: Debian OpenMPI, ident: 5.0.7, repo rev: v5.0.7, Feb 14, 2025"
+  },
+  "code_sha256": {
+    "CMakeLists.txt": "c37c438d4456c152781c0c1328632f00687728e5e50353ecc6b780845ceaa60c",
+    "hiphpclib/__init__.py": "04c1e1cf6888f02f10101ac3f953786078157e10909098135d9f4484482fb9cf",
+    "hiphpclib/build.py": "6a2550266d90d0d6c3a97a0062fddb78e9c1468727c59542cde6f5c9f0092f43",
+    "hiphpclib/calibrate.py": "d3efb856a7cc0758179be7ff5a7346cc1a664171927fe0d5112eccb1b03fe53d",
+    "hiphpclib/cli.py": "5f6e49f10c101f5bf1e0d3e283e7997f7c920baf972e693d721e2c65e9baec60",
+    "hiphpclib/cluster.py": "2990a0b5b43c4a47e27656fd2a0753a2460fb9e3132b18e0b5a90f776faa342a",
+    "hiphpclib/compare.py": "8e4387aeebec773f51f645537f858fb435a8d5bb36cbd2bf69531b8befdd4bce",
+    "hiphpclib/config.py": "8ca5b33348d73dc8e8344d0c956db99faa5a0839ed279ebcbf12bd0839887a54",
+    "hiphpclib/diagnostics.py": "94233ce909f97c952fcbf36fd2f07e2dfbf681b807d04f2442cfdac3bbea9c34",
+    "hiphpclib/energy.py": "b63a18d75fe7d0fcf3fef080c9ac75ac13bcca5e6dd16d38e72cd8c40dd263c9",
+    "hiphpclib/execution.py": "97153c4d753363d2970fad07ea7e5d2cb5b8acd0f7a4d298f18c1657c2a02e96",
+    "hiphpclib/experiment.py": "6e44ca0bbe1076d91520b7f4be4e94308462e609e8a7eb09ec8b7521ef1cead2",
+    "hiphpclib/images.py": "e1b617cc3e63d1e74a6de4c725d3b52740486326dc23f2efed2aa82103eccd2e",
+    "hiphpclib/layout.py": "7d810de0cd9fa71b5932b810b3835662be0a3eda4b405391520532aac55acdaf",
+    "hiphpclib/mpi.py": "effc1b17c2f74b32e0fcc61f6f9a82559ae30018bf1066c917147372569e6abe",
+    "hiphpclib/optimization.py": "5bc13aaa8658f263fd903fa6ef3ff234a85b27adba47ad2624db5b552d335326",
+    "hiphpclib/rank.py": "2b78165a137965fd3c3f30096d48b78c2caefe0d367e68f357d488db963ce91a",
+    "hiphpclib/records.py": "d33f6246df558ed4e39b294c6d148447f2a4b6bda032b5ecb4931e8ad49a3608",
+    "hiphpclib/rendering.py": "b80cb8f3acf489bd379a64358c815c019fae4915910b5736b56e538765e4f960",
+    "hiphpclib/report.py": "bfb63b7e7a2da8e0b32ca48546614982a9420935e6e5a00f2b57db909dccab0e",
+    "hiphpclib/scenes.py": "7330f122388987a42e6196be4c1b8a07adef7f03d69104b7a214be36cef4d527",
+    "hiphpclib/search.py": "9fcc60079c2bc5d10d10e169b8ff43e62c1dabee7be5c1228a66a48517347160",
+    "hiphpclib/tasks.py": "c41bbd498e6abd243a0783bf07a5afb3157b6ec49237f10ec19f760166a2ed74",
+    "hiphpclib/verify.py": "d4a698b83b904f48ea08ebbc70cf36428cbf37fc277002fcdb1a41e6a2ab5631",
+    "hiphpclib/workers.py": "d89563eaa552e32d76212bb36e197376b2997ed0e4e48327f30dc91a49891983",
+    "native/cpu.cpp": "a43766c14c2daddcf07fb4ca3636d57871ea6c1c97becf6925fb42c5a7662a25",
+    "native/gpu.cu": "0c3e939386818171d45bb4094f5476d8833d83a939c59cb45fb286d3f17e6bea",
+    "native/protocol.hpp": "e89908c581fdfa83249b01719d4d5a86ebe130ff33037586034829aa859d06b0",
+    "native/render/bvh.hpp": "7546b4d942389a49241eee59ed6739ad960fd2f15cec65d28e76cf1ef91d86eb",
+    "native/render/custom_scene.hpp": "4a4f6b5a37684eb8c3ca075344e93708300fdd8886f0732beb4e180ea016e228",
+    "native/render/geometry.hpp": "eeba52e08d75dae84b0d989d60d0bc830094a780c38e3f62b3618724e37a42e4",
+    "native/render/render.hpp": "0b6dd10e7321ac4c7d9a67fabf051cb2109e278cab0f417ca58afe6a58d0bd48",
+    "native/render/sampling.hpp": "34e6344dbafbec86ee7898c38a687cf760b7c8061e575641860c82dfa45ce8bc",
+    "native/render/scene_input.hpp": "c0cd9657fafb220121b01a2a4cb52d21db41cb05c003c4b957fe026b2d236d1b",
+    "native/render/scenes.hpp": "8bdee9c2abd61a292b59ea9e36b2f998ccaf9bb972ce180d456281ca01ff0601",
+    "native/render/tests.cpp": "b00a07c7877e405233be97be15b8bdfe53be454b99cf84bfa71293d015274272",
+    "run.py": "61dfa0827ade434539f3fde08e8ee9e54bd9207296b42e5e8d205461976cbc66",
+    "study.py": "ffd75dbbe23680ecbe5033ee32a0fd5d3035788c752559e5ba3d11f733843e79"
+  },
+  "meters": {},
+  "settings": {
+    "name": "MPI na dwóch procesach CPU",
+    "workload": {
+      "algorithm": "path",
+      "scene": "corridor",
+      "width": 156,
+      "height": 101,
+      "seed": 11,
+      "samples": [
+        2,
+        12
+      ],
+      "depths": [
+        1,
+        3
+      ],
+      "reference_samples": 128,
+      "reference_depth": 8,
+      "reference_seed": 9086,
+      "reference_threads": 2
+    },
+    "measurement": {
+      "repeats": 3,
+      "warmup": 1,
+      "batch": 1,
+      "sources": [],
+      "profile": "stock",
+      "save_linear": false
+    },
+    "search": {
+      "strategy": "transfer",
+      "objectives": [
+        "time_ms",
+        "rmse"
+      ],
+      "max_rmse": 0.09,
+      "keep": 4,
+      "pilot_rows": 17,
+      "pilot_repeats": 2,
+      "order_seed": 758
+    },
+    "plans": [
+      {
+        "name": "CPU r0 2T",
+        "devices": [
+          {
+            "backend": "cpu",
+            "index": 0,
+            "tuning": 2,
+            "weight": 1,
+            "rank": 0
+          }
+        ]
+      },
+      {
+        "name": "CPU r1 2T",
+        "devices": [
+          {
+            "backend": "cpu",
+            "index": 0,
+            "tuning": 2,
+            "weight": 1,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "name": "CPU r0 i r1 po równo",
+        "devices": [
+          {
+            "backend": "cpu",
+            "index": 0,
+            "tuning": 2,
+            "weight": 1,
+            "rank": 0
+          },
+          {
+            "backend": "cpu",
+            "index": 0,
+            "tuning": 2,
+            "weight": 1,
+            "rank": 1
+          }
+        ]
+      },
+      {
+        "name": "CPU r0 i r1 w proporcji 1 do 2",
+        "devices": [
+          {
+            "backend": "cpu",
+            "index": 0,
+            "tuning": 2,
+            "weight": 1,
+            "rank": 0
+          },
+          {
+            "backend": "cpu",
+            "index": 0,
+            "tuning": 2,
+            "weight": 2,
+            "rank": 1
+          }
+        ]
+      }
+    ],
+    "cluster": {
+      "size": 2,
+      "distinct_hosts": false
+    }
+  },
+  "status": "complete",
+  "reference": {
+    "render_ms": 399.64324,
+    "sha256": "f1324dcea990d716d87540449bb36564bb4abe7e651e90e5254d1fee858ebeb5",
+    "total_s": 0.4273139010001614
+  },
+  "prior": {
+    "sha256": "3bbea3f8d15d0f14e078440abad2e2dd2ca3b9a8371dd98a8897b2ecea44c51e",
+    "scene": "open",
+    "prior_search_time_s": 0.9135000850001234,
+    "prior_measured_energy_j": null
+  },
+  "selected": [
+    "c007",
+    "c008",
+    "c015",
+    "c016"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "comparison_key": "171b480dd255fcdab59d81b481aa0e74d97dd1a3835126271fbe7e387d9a0b2a",
+  "alternative_strategy": "random",
+  "grid_count": 16,
+  "retained_count": 4,
+  "grid_pareto_ids": [
+    "c016"
+  ],
+  "retained_grid_pareto_ids": [],
+  "pareto_recall_fraction": 0.0,
+  "costs": {
+    "search_time_s": {
+      "grid": 1.58885234599893,
+      "alternative": 0.5054780809996373,
+      "alternative_over_grid": 0.3181403748891703
+    },
+    "measured_time_s": {
+      "grid": 0.6852480770000003,
+      "alternative": 0.232480221,
+      "alternative_over_grid": 0.3392643172641838
+    },
+    "measured_energy_j": {
+      "grid": null,
+      "alternative": null,
+      "alternative_over_grid": null
+    }
+  },
+  "time_ms": {
+    "best_grid_id": "c016",
+    "best_grid_value": 25.279793,
+    "best_retained_id": "c013",
+    "best_retained_grid_value": 30.859458,
+    "retained_regret_fraction": 0.2207164038091609,
+    "selected_id": "c013",
+    "selected_value": 25.333775,
+    "selected_grid_value": 30.859458,
+    "selected_grid_feasible": true,
+    "selected_regret_fraction": 0.2207164038091609
+  },
+  "energy_j": null
+}
