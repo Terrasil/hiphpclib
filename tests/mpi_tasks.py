@@ -33,6 +33,15 @@ def coordinator_only(value):
 
 
 class DistributedTasks(unittest.TestCase):
+    def test_custom_handler_and_serialization_error(self):
+        session = self.session
+        self.assertEqual(session.request("identity", 9), [(0, 9), (1, 9), (2, 9)])
+        with self.assertRaises(RuntimeError):
+            session.request("invalid", 3)
+        self.assertEqual(session.request("identity", 7)[2], (2, 7))
+        with self.assertRaises(ValueError):
+            session.request("stop")
+
     def test_partition_and_order(self):
         from hiphpclib import map_tasks
 
@@ -86,12 +95,18 @@ def main():
         sys.path.insert(0, str(ROOT))
         from mpi4py import MPI
 
-        from hiphpclib.mpi import launch
+        from hiphpclib.mpi import MpiSession, launch
+
+        class TestSession(MpiSession):
+            def __init__(self, comm, mpi):
+                super().__init__(comm, mpi)
+                self.register("identity", tag)
+                self.register("invalid", unpicklable_result)
 
         if MPI.COMM_WORLD.rank == 1:
             # Simulate different deployments without changing files on disk.
             del globals()["coordinator_only"]
-        return launch(run_tests)
+        return launch(run_tests, session_type=TestSession)
 
     launcher = os.environ.get("MPIEXEC", "mpiexec")
     flags = shlex.split(os.environ.get("MPIEXEC_FLAGS", ""))
