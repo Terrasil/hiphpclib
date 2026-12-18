@@ -2,17 +2,17 @@
 
 **HIP High-Performance Computing Library**
 
-HIPHPCLib to biblioteka Pythona do rozdzielania zadań, pomiaru czasu i energii oraz optymalizacji wielokryterialnej na systemach z CPU i GPU. Zawiera też nagłówek C++17 ułatwiający współdzielenie kodu między HIP i CUDA. Nazwa HIP oznacza [Heterogeneous-compute Interface for Portability](https://rocm.blogs.amd.com/software-tools-optimization/hipify/README.html).
+HIPHPCLib is a Python library for distributing tasks, measuring execution time and energy consumption, and performing multi-objective optimization on systems with CPUs and GPUs. It also includes a C++17 header for sharing code between HIP and CUDA. HIP stands for [Heterogeneous-compute Interface for Portability](https://rocm.blogs.amd.com/software-tools-optimization/hipify/README.html).
 
-## Instalacja i pierwszy przykład
+## Installation and first example
 
-Do pracy lokalnej wystarczy Python 3.11 lub nowszy. W głównym katalogu biblioteki uruchom poniższe polecenie w aktywnym środowisku Pythona.
+Python 3.11 or later is all you need to run Python tasks locally. Activate your Python environment and run the following command from the root of the library repository.
 
 ```bash
 python -m pip install .
 ```
 
-Własny projekt może teraz importować pakiet z dowolnego katalogu. Podczas pracy nad źródłami możesz zamiast tego zainstalować pakiet edytowalny poleceniem `python -m pip install -e .`.
+You can now import the package from any directory. If you plan to modify the library, use `python -m pip install -e .` for an editable installation.
 
 ```python
 from math import sqrt
@@ -24,20 +24,20 @@ if __name__ == "__main__":
     print(results)
 ```
 
-## Co zawiera biblioteka
+## Library overview
 
-| Interfejs | Zastosowanie |
+| Interface | Purpose |
 | --- | --- |
-| [map_tasks](docs/zadania.md) | Niezależne zadania, procesy lokalne i podział według wag rang MPI. Wyniki w kolejności danych. |
-| [optimize](docs/optymalizacja.md) | Pomiar powtórzeń, rozgrzewka, mediany, ograniczenia i front Pareto dla dowolnych funkcji. |
-| `Device`, `Plan`, `partition`, `weights` | Opis urządzeń, proporcje na podstawie czasów wykonania oraz deterministyczny podział indeksów. |
-| [create_meter, discover](docs/energia.md) | Odczyt liczników energii CPU, GPU lub zewnętrznego miernika. |
-| [MpiSession, launch](docs/klaster.md) | Koordynator, lokalne operacje rang i protokół poleceń rozszerzany w aplikacji. |
-| [compile_backend, include_dir](docs/native.md) | Kompilacja zewnętrznych programów C++17 i kodu GPU oraz wspólny nagłówek HIP i CUDA. |
+| [map_tasks](docs/zadania.md) | Distribute independent tasks across local processes or MPI ranks with configurable weights per rank. Results retain the input order. |
+| [optimize](docs/optymalizacja.md) | Benchmark user-defined functions with warm-up runs and repeated measurements, compute medians, apply constraints, and identify the Pareto front. |
+| `Device`, `Plan`, `partition`, `weights` | Describe devices, derive workload shares from execution times, and partition indices deterministically. |
+| [create_meter, discover](docs/energia.md) | Read CPU and GPU energy counters or an external energy meter. |
+| [MpiSession, launch](docs/klaster.md) | Coordinate MPI ranks, run local operations on each rank, and extend the command protocol in your application. |
+| [compile_backend, include_dir](docs/native.md) | Compile external C++17 programs and GPU code, and locate the shared HIP and CUDA header. |
 
-## Przykłady
+## Examples
 
-Polecenia uruchom z tego repozytorium po instalacji.
+After installation, run these commands from the repository root.
 
 ```bash
 python -m examples.tasks --workers 2
@@ -45,11 +45,11 @@ python -m examples.optimize
 python -m examples.axpy --backend cpu
 ```
 
-Do AXPY potrzebny jest kompilator. Dla GPU wybierz odpowiedni SDK oraz `--backend amd`, `--backend cuda` albo `--backend nvidia`. Kod wykonywany na GPU dostarcza aplikacja. Samo przekazanie funkcji Pythona do `map_tasks` nie kompiluje jej do kodu urządzenia.
+The AXPY example requires a compiler. To run it on a GPU, install the appropriate SDK and select `--backend amd`, `--backend cuda`, or `--backend nvidia`. Your application supplies the GPU code. Passing a Python function to `map_tasks` does not compile it for the GPU.
 
 ## MPI
 
-Po przygotowaniu środowiska MPI zainstaluj opcjonalną zależność. Przykład dla Open MPI uruchamia dwie rangi i przydziela drugiej trzy razy większą część zadań.
+Once your MPI environment is ready, install the optional dependency. The Open MPI task example launches two ranks and assigns three times as many tasks to rank 1 as to rank 0.
 
 ```bash
 python -m pip install ".[mpi]"
@@ -57,11 +57,11 @@ mpiexec -n 2 --bind-to none python -m examples.tasks --mpi --weights 1 3
 mpiexec -n 2 --bind-to none python -m examples.optimize --mpi
 ```
 
-## Testy
+## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 python tests/mpi_tasks.py
 ```
 
-Druga komenda wymaga trzech dostępnych miejsc dla procesów MPI. Na pojedynczym hoście z Open MPI możesz ustawić `MPIEXEC_FLAGS="--bind-to none --oversubscribe"` do testów poprawności.
+The second command requires three MPI process slots. For correctness tests on a single host with Open MPI, you can set `MPIEXEC_FLAGS="--bind-to none --oversubscribe"`.
