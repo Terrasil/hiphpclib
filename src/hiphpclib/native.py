@@ -27,6 +27,12 @@ def build_command(
         if arch is not None:
             raise ValueError("arch applies to GPU builds only")
         compiler = os.environ.get("CXX", "g++")
+        if Path(compiler).stem.lower() in {"cl", "clang-cl"}:
+            return [
+                compiler, "/nologo", "/O2", "/EHsc", "/std:c++17", "/fp:precise",
+                "/I" + str(include_dir()), "/TP", str(source),
+                "/Fo" + str(output) + ".obj", "/Fe" + str(output),
+            ]
         command = [compiler, "-O3", "-std=c++17", "-ffp-contract=off", "-pthread", "-x", "c++"]
     elif backend == "cuda":
         command = ["nvcc", "-std=c++17", "-O3", "-x", "cu", "--fmad=false", "-DHIPHPCLIB_CUDA"]

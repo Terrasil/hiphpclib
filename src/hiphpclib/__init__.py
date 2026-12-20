@@ -1,24 +1,7 @@
-"""Reusable task execution, resource planning and multi-objective optimization."""
+"""Local, native and distributed task execution."""
 
-from .energy import create_meter, discover
 from .native import compile_backend, include_dir
-from .optimization import Evaluation, optimize
-from .pareto import dominates, front
-from .planning import Device, Plan, partition, weights
+from .process import NativeProcess
 from .tasks import map_tasks
 
-__all__ = [
-    "Device",
-    "Evaluation",
-    "Plan",
-    "compile_backend",
-    "create_meter",
-    "discover",
-    "dominates",
-    "front",
-    "include_dir",
-    "map_tasks",
-    "optimize",
-    "partition",
-    "weights",
-]
+__all__ = ["NativeProcess", "compile_backend", "include_dir", "map_tasks"]

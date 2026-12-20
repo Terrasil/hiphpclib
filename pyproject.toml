@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hiphpclib"
-version = "0.3.0"
-description = "Distributed task execution, energy measurement and multi-objective optimization for heterogeneous CPU and GPU workloads."
+version = "0.4.0"
+description = "Runtime for local processes, MPI tasks and native CPU, HIP and CUDA programs."
 requires-python = ">=3.11"
 readme = "README.md"
 
