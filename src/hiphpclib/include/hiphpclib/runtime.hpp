@@ -56,7 +56,10 @@ constexpr auto platform = "HIP AMD";
 template <class Status>
 void check(Status status, const char* operation) {
     if (status != success) {
-        throw std::runtime_error(std::string(operation) + ": " + error_string(status));
+        const char* message = error_string(status);
+        throw std::runtime_error(std::string(operation) + " code=" +
+                                 std::to_string(static_cast<int>(status)) + " " +
+                                 (message ? message : "unknown device error"));
     }
 }
 
