@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hiphpclib"
-version = "0.6.0"
+version = "0.8.0"
 description = "Runtime for local processes, MPI tasks and native CPU, HIP and CUDA programs."
 requires-python = ">=3.11"
 readme = "README.md"
@@ -17,7 +17,7 @@ package-dir = {"" = "src"}
 packages = ["hiphpclib", "hiphpclib.include.hiphpclib"]
 
 [tool.setuptools.package-data]
-hiphpclib = ["include/hiphpclib/*.hpp", "py.typed"]
+hiphpclib = ["include/hiphpclib/*.hpp", "*.cpp", "*.hpp", "py.typed"]
 
 [tool.ruff]
 line-length = 100

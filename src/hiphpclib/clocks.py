@@ -112,16 +112,53 @@ def _decode_log(data):
     return values
 
 
-def _adapter_index(adapters, pci):
+def _adapter_indices(adapters, pci, identify, diagnostics):
+    """Validate physical identity before trying any of the logical display handles."""
+    diagnostics.update(
+        target_pci=pci, match="unresolved", selected_index=None, candidate_indices=[],
+        adapters=[dict(index=a.index, vendor=a.vendor, present=a.present, exists=a.exists,
+                       bus=a.bus, device=a.device, function=a.function) for a in adapters],
+    )
+
+    def reject(code, reason):
+        diagnostics["match"] = code
+        raise ValueError(reason)
+
     domain, bus, device, function = _address(pci)
     if domain:
-        raise ValueError("ADL cannot match nonzero PCI domains")
+        reject("unsupported_domain", "ADL cannot match nonzero PCI domains")
     matches = [a for a in adapters if a.present == 1 and
                (a.bus, a.device, a.function) == (bus, device, function)]
-    if (len(matches) != 1 or matches[0].vendor not in (1002, 0x1002)
-            or matches[0].index < 0):
-        raise ValueError("No unique present AMD adapter at this PCI address")
-    return matches[0].index
+    indices = sorted(a.index for a in matches)
+    diagnostics["candidate_indices"] = indices
+    if not matches:
+        reject("no_present_match", f"No present ADL adapter at {pci}")
+    if any(a.vendor not in (1002, 0x1002) for a in matches):
+        reject("unexpected_vendor", f"Non-AMD or unknown ADL vendor at {pci}")
+    if indices[0] < 0 or any(sum(a.index == i and a.present == 1 for a in adapters) != 1
+                             for i in indices):
+        reject("invalid_index", f"Invalid or repeated ADL index at {pci}")
+    if len(indices) == 1:
+        diagnostics["match"] = "unique_bdf"
+        return indices
+
+    # ADL can expose multiple display controllers for one GPU. Equal bus
+    # numbers or model names alone cannot prove that they share a sensor.
+    if identify is None:
+        reject("id_unavailable", "Multiple ADL handles require ADL2_Adapter_ID_Get")
+    try:
+        ids = [identify(i) for i in indices]
+    except (AttributeError, OSError) as exc:
+        diagnostics["match"] = "id_unavailable"
+        raise ValueError(f"Cannot verify ADL aliases at {pci}: {exc}") from exc
+    if not all(ids) or len(set(ids)) != 1:
+        reject("id_conflict", f"Missing or conflicting ADL physical IDs at {pci}")
+    diagnostics["match"] = "same_bdf_and_nonzero_adapter_id"
+    return indices
+
+
+def _adapter_index(adapters, pci):
+    return _adapter_indices(adapters, pci, None, {})[0]
 
 
 def _check(status):
@@ -130,7 +167,9 @@ def _check(status):
 
 
 @contextmanager
-def _adl(pci):
+def _adl(pci, diagnostics=None):
+    if diagnostics is None:
+        diagnostics = {}
     if sys.platform != "win32" or ct.sizeof(ct.c_void_p) != 8:
         raise OSError("ADL probe requires 64-bit Windows")
     # Only load system DLLs. No control/tuning methods. ADL's creation callback
@@ -148,8 +187,6 @@ def _adl(pci):
                   [ct.c_void_p, ct.POINTER(ct.c_int)])
     info = _bind(lib, "ADL2_Adapter_AdapterInfo_Get",
                  [ct.c_void_p, ct.POINTER(_Adapter), ct.c_int])
-    query = _bind(lib, "ADL2_New_QueryPMLogData_Get",
-                  [ct.c_void_p, ct.c_int, ct.POINTER(_Log)])
     _check(create(allocate, 1, ct.byref(handle)))
     if not handle.value:
         raise OSError("Missing ADL context")
@@ -161,12 +198,39 @@ def _adl(pci):
         for device in devices:
             device.size = ct.sizeof(_Adapter)
         _check(info(handle, devices, ct.sizeof(devices)))
-        index = _adapter_index(devices, pci)
+
+        def identify(index):
+            get_id = _bind(lib, "ADL2_Adapter_ID_Get",
+                           [ct.c_void_p, ct.c_int, ct.POINTER(ct.c_int)])
+            physical_id = ct.c_int()
+            _check(get_id(handle, index, ct.byref(physical_id)))
+            return physical_id.value
+
+        indices = _adapter_indices(devices, pci, identify, diagnostics)
+        query = _bind(lib, "ADL2_New_QueryPMLogData_Get",
+                      [ct.c_void_p, ct.c_int, ct.POINTER(_Log)])
 
         def read():
-            data = _Log(size=ct.sizeof(_Log))
-            _check(query(handle, index, ct.byref(data)))
-            return _decode_log(data)
+            # Retry on each tick until the first working clock. Then pin its
+            # handle for the rest of the session. Never merge sensor records.
+            selected = diagnostics["selected_index"]
+            fallback, errors = None, []
+            candidates = indices if selected is None else [selected]
+            for index in candidates:
+                data = _Log(size=ct.sizeof(_Log))
+                status = query(handle, index, ct.byref(data))
+                if status:
+                    errors.append(f"index {index}: ADL status {status}")
+                    continue
+                values = _decode_log(data)
+                if values["gpu_mhz"] is not None:
+                    diagnostics["selected_index"] = index
+                    return values
+                if fallback is None or all(x is None for x in fallback.values()):
+                    fallback = values
+            if fallback is not None:
+                return fallback
+            raise OSError(", ".join(errors))
         yield read
     finally:
         destroy(handle)
@@ -174,16 +238,19 @@ def _adl(pci):
 
 def _serve(pci):
     """Keep the optional display-driver DLL out of the application's process."""
+    diagnostics = {}
     try:
-        with _adl(pci) as read:
-            print("ready", flush=True)
+        with _adl(pci, diagnostics) as read:
+            print(json.dumps({"adl": diagnostics}), flush=True)
             for _ in sys.stdin:
                 try:
-                    print(json.dumps(read()), flush=True)
+                    values = read()
+                    print(json.dumps(dict(values, selected_index=diagnostics["selected_index"])),
+                          flush=True)
                 except (OSError, ValueError) as e:
                     print(json.dumps(str(e)), flush=True)
     except Exception as e:
-        print(json.dumps(str(e)), flush=True)
+        print(json.dumps({"error": str(e), "adl": diagnostics}), flush=True)
 
 
 class _AdlProcess:
@@ -205,9 +272,12 @@ class _AdlProcess:
 
         try:
             threading.Thread(target=pump, daemon=True).start()
-            msg = self._receive(5)
-            if msg != b"ready":
-                raise OSError(str(json.loads(msg)))
+            msg = json.loads(self._receive(5))
+            self.adl = msg["adl"]
+            if "error" in msg:
+                error = OSError(msg["error"])
+                error.adl = self.adl
+                raise error
         except BaseException:
             self.close()
             raise
@@ -230,6 +300,7 @@ class _AdlProcess:
         result = json.loads(self._receive(1))
         if isinstance(result, str):
             raise OSError(result)
+        self.adl["selected_index"] = result.pop("selected_index")
         return result
 
     def close(self):
@@ -263,6 +334,8 @@ class ClockMonitor:
             self._readers[key] = factory(*args)
         except Exception as e:
             self._info[key]["reason"] = str(e)
+            if isinstance(getattr(e, "adl", None), dict):
+                self._info[key]["adl"] = e.adl
 
     def _collect(self):
         start = time.time_ns()
@@ -303,6 +376,9 @@ class ClockMonitor:
         for key, info in self._info.items():
             n = sum(r[key+"_mhz"] is not None for r in records)
             result[key] = dict(info, available=n > 0, valid_samples=n)
+        adl = getattr(self._readers.get("gpu"), "adl", None)
+        if isinstance(adl, dict):
+            result["gpu"]["adl"] = adl.copy()
         return result
 
     def __enter__(self):
